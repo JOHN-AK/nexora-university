@@ -1,0 +1,64 @@
+{
+  "exportedAt": "2026-11-28T14:10:14.937Z",
+  "student": {
+    "_id": "6af21ef104d128df640ff845",
+    "studentId": "STU1002",
+    "fullName": "John Williams",
+    "phone": "",
+    "department": "6af21a5224dbcaa37707f8d4",
+    "course": "6af21a5224dbcaa37707f8d6",
+    "academicYear": 4,
+    "semester": 5,
+    "userId": "6af21ef104d128df640ff846",
+    "enrollmentDate": "2026-11-09T19:28:49.768Z",
+    "createdAt": "2026-11-09T19:28:49.769Z",
+    "updatedAt": "2026-11-09T19:28:49.769Z",
+    "__v": 0
+  },
+  "user": {
+    "_id": "6af21ef104d128df640ff846",
+    "email": "johnwilliams@edu.in",
+    "role": "student",
+    "accountStatus": "pending_activation",
+    "profileId": "6af21ef104d128df640ff845",
+    "failedLoginAttempts": 0,
+    "createdAt": "2026-11-09T19:28:49.805Z",
+    "updatedAt": "2026-11-09T19:28:49.805Z",
+    "__v": 0,
+    "password": "[REDACTED_PASSWORD]"
+  },
+  "invitations": [
+    {
+      "_id": "6af21ef104d128df640ff849",
+      "userId": "6af21ef104d128df640ff846",
+      "type": "activation",
+      "tokenHash": "[REDACTED_HASH]",
+      "expiresAt": "2026-11-16T19:28:49.849Z",
+      "used": true,
+      "requestedFrom": {
+        "ipAddress": "::1",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+      },
+      "createdAt": "2026-11-09T19:28:49.850Z",
+      "updatedAt": "2026-11-28T13:22:13.107Z",
+      "__v": 0,
+      "usedAt": "2026-11-28T13:22:13.106Z"
+    },
+    {
+      "_id": "6b0ad58529f914cb4ccf3412",
+      "userId": "6af21ef104d128df640ff846",
+      "type": "activation",
+      "tokenHash": "[REDACTED_HASH]",
+      "expiresAt": "2026-12-05T13:22:13.391Z",
+      "used": false,
+      "requestedFrom": {
+        "ipAddress": "127.0.0.1",
+        "userAgent": "Admin-CLI"
+      },
+      "createdAt": "2026-11-28T13:22:13.398Z",
+      "updatedAt": "2026-11-28T13:22:13.398Z",
+      "__v": 0
+    }
+  ],
+  "logs": []
+}
