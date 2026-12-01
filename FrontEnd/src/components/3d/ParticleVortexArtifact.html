@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="claude:viewport-fit-sides" content="cover">
+  <title>Nexus Particle Vortex</title>
+  <style>
+    :root {
+      --bg: #050508;
+      --fg: #f1f5f9;
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.4);
+      --card-bg: rgba(15, 23, 42, 0.7);
+      --border: rgba(255, 255, 255, 0.1);
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+      overflow: hidden;
+      padding-left: max(16px, env(safe-area-inset-left, 0px));
+      padding-right: max(16px, env(safe-area-inset-right, 0px));
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto;
+      height: env(safe-area-inset-top, 0px);
+      z-index: 100;
+      background: var(--bg);
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+    }
+
+    .ui-overlay {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2rem 1rem;
+      pointer-events: none;
+    }
+
+    .interactive {
+      pointer-events: auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      padding: 0.5rem 1rem;
+      border-radius: 9999px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .logo-icon {
+      width: 24px;
+      height: 24px;
+      background: linear-gradient(135deg, #6366f1, #a855f7);
+      border-radius: 50%;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .logo-text {
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      font-size: 0.95rem;
+      background: linear-gradient(to right, #fff, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .controls-panel {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      padding: 1.25rem;
+      border-radius: 1.5rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      max-width: 340px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .control-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .control-label span {
+      color: #f8fafc;
+      font-family: monospace;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 3px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #6366f1;
+      cursor: pointer;
+      box-shadow: 0 0 10px var(--accent-glow);
+      transition: transform 0.1s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+
+    .btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 0.6rem 1rem;
+      border-radius: 0.75rem;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn.active {
+      background: #6366f1;
+      border-color: #6366f1;
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+
+    footer {
+      text-align: center;
+      color: #64748b;
+      font-size: 0.8rem;
+    }
+
+    @media (max-width: 640px) {
+      .ui-overlay {
+        padding: 1rem;
+      }
+      .controls-panel {
+        max-width: 100%;
+      }
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+  <div id="canvas-container"></div>
+
+  <div class="ui-overlay">
+    <header class="interactive">
+      <div class="logo">
+        <div class="logo-icon"></div>
+        <span class="logo-text">VORTEX 3D</span>
+      </div>
+      <div class="logo" style="font-size: 0.8rem; color: #94a3b8;">
+        Interactive Particle Engine
+      </div>
+    </header>
+
+    <div class="controls-panel interactive">
+      <div class="control-group">
+        <div class="control-label">
+          <span>Particle Count</span>
+          <span id="val-count">15,000</span>
+        </div>
+        <input type="range" id="slider-count" min="5000" max="30000" step="1000" value="15000">
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">
+          <span>Vortex Speed</span>
+          <span id="val-speed">1.0x</span>
+        </div>
+        <input type="range" id="slider-speed" min="0.2" max="3.0" step="0.1" value="1.0">
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">
+          <span>Spread Radius</span>
+          <span id="val-radius">12</span>
+        </div>
+        <input type="range" id="slider-radius" min="5" max="25" step="1" value="12">
+      </div>
+
+      <div class="btn-row">
+        <button class="btn active" id="btn-mode-vortex">Vortex</button>
+        <button class="btn" id="btn-mode-sphere">Sphere</button>
+      </div>
+    </div>
+
+    <footer class="interactive">
+      Move cursor to interact with gravitational field • Drag to rotate perspective
+    </footer>
+  </div>
+
+  <script>
+    // Three.js Interactive Particle Vortex Experience
+    const container = document.getElementById('canvas-container');
+
+    let scene, camera, renderer, particles, geometry, material;
+    let particleCount = 15000;
+    let vortexSpeed = 1.0;
+    let spreadRadius = 12.0;
+    let currentMode = 'vortex'; // 'vortex' or 'sphere'
+
+    let mouseX = 0, mouseY = 0;
+    let targetX = 0, targetY = 0;
+    let windowHalfX = window.innerWidth / 2;
+    let windowHalfY = window.innerHeight / 2;
+
+    const positionsOriginal = [];
+    const targetPositions = [];
+    const velocities = [];
+
+    function init() {
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x050508, 0.035);
+
+      camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 1, 1000);
+      camera.position.z = 40;
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      buildParticles();
+
+      window.addEventListener('resize', onWindowResize);
+      document.addEventListener('mousemove', onDocumentMouseMove);
+      document.addEventListener('touchmove', onTouchMove, { passive: false });
+
+      setupControls();
+      animate();
+    }
+
+    function buildParticles() {
+      if (particles) {
+        scene.remove(particles);
+        geometry.dispose();
+        material.dispose();
+      }
+
+      geometry = new THREE.BufferGeometry();
+      const positions = new Float32Array(particleCount * 3);
+      const colors = new Float32Array(particleCount * 3);
+
+      positionsOriginal.length = 0;
+      targetPositions.length = 0;
+      velocities.length = 0;
+
+      const color1 = new THREE.Color(0x6366f1); // Indigo
+      const color2 = new THREE.Color(0xa855f7); // Purple
+      const color3 = new THREE.Color(0x38bdf8); // Sky blue
+
+      for (let i = 0; i < particleCount; i++) {
+        // Generate positions based on current mode
+        let x, y, z;
+        if (currentMode === 'vortex') {
+          const radius = Math.random() * spreadRadius + 2;
+          const theta = Math.random() * Math.PI * 2;
+          x = Math.cos(theta) * radius;
+          y = (Math.random() - 0.5) * 20;
+          z = Math.sin(theta) * radius;
+        } else {
+          // Sphere mode
+          const u = Math.random();
+          const v = Math.random();
+          const theta = u * 2.0 * Math.PI;
+          const phi = Math.acos(2.0 * v - 1.0);
+          const r = spreadRadius * (0.8 + Math.random() * 0.4);
+          x = r * Math.sin(phi) * Math.cos(theta);
+          y = r * Math.sin(phi) * Math.sin(theta);
+          z = r * Math.cos(phi);
+        }
+
+        positions[i * 3] = x;
+        positions[i * 3 + 1] = y;
+        positions[i * 3 + 2] = z;
+
+        positionsOriginal.push({ x, y, z });
+        targetPositions.push({ x, y, z });
+        velocities.push({
+          speed: (Math.random() * 0.02 + 0.01),
+          angle: Math.atan2(z, x),
+          ySpeed: (Math.random() - 0.5) * 0.05
+        });
+
+        // Color gradient mixing
+        const mixedColor = color1.clone();
+        if (Math.random() > 0.5) {
+          mixedColor.lerp(color2, Math.random());
+        } else {
+          mixedColor.lerp(color3, Math.random());
+        }
+
+        colors[i * 3] = mixedColor.r;
+        colors[i * 3 + 1] = mixedColor.g;
+        colors[i * 3 + 2] = mixedColor.b;
+      }
+
+      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+      // Create glowing circular particle texture procedurally
+      const canvas = document.createElement('canvas');
+      canvas.width = 64;
+      canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+      const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gradient.addColorStop(0, 'rgba(255,255,255,1)');
+      gradient.addColorStop(0.3, 'rgba(200,200,255,0.8)');
+      gradient.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 64, 64);
+
+      const texture = new THREE.CanvasTexture(canvas);
+
+      material = new THREE.PointsMaterial({
+        size: 0.45,
+        vertexColors: true,
+        map: texture,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+
+      particles = new THREE.Points(geometry, material);
+      scene.add(particles);
+    }
+
+    function onWindowResize() {
+      windowHalfX = window.innerWidth / 2;
+      windowHalfY = window.innerHeight / 2;
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    function onDocumentMouseMove(event) {
+      mouseX = (event.clientX - windowHalfX) * 0.05;
+      mouseY = (event.clientY - windowHalfY) * 0.05;
+    }
+
+    function onTouchMove(event) {
+      if (event.touches.length === 1) {
+        mouseX = (event.touches[0].clientX - windowHalfX) * 0.05;
+        mouseY = (event.touches[0].clientY - windowHalfY) * 0.05;
+      }
+    }
+
+    function setupControls() {
+      const sliderCount = document.getElementById('slider-count');
+      const valCount = document.getElementById('val-count');
+      sliderCount.addEventListener('input', (e) => {
+        particleCount = parseInt(e.target.value);
+        valCount.textContent = particleCount.toLocaleString();
+        buildParticles();
+      });
+
+      const sliderSpeed = document.getElementById('slider-speed');
+      const valSpeed = document.getElementById('val-speed');
+      sliderSpeed.addEventListener('input', (e) => {
+        vortexSpeed = parseFloat(e.target.value);
+        valSpeed.textContent = vortexSpeed.toFixed(1) + 'x';
+      });
+
+      const sliderRadius = document.getElementById('slider-radius');
+      const valRadius = document.getElementById('val-radius');
+      sliderRadius.addEventListener('input', (e) => {
+        spreadRadius = parseFloat(e.target.value);
+        valRadius.textContent = spreadRadius;
+        buildParticles();
+      });
+
+      const btnVortex = document.getElementById('btn-mode-vortex');
+      const btnSphere = document.getElementById('btn-mode-sphere');
+
+      btnVortex.addEventListener('click', () => {
+        currentMode = 'vortex';
+        btnVortex.classList.add('active');
+        btnSphere.classList.remove('active');
+        buildParticles();
+      });
+
+      btnSphere.addEventListener('click', () => {
+        currentMode = 'sphere';
+        btnSphere.classList.add('active');
+        btnVortex.classList.remove('active');
+        buildParticles();
+      });
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      // Smooth camera interpolation towards mouse position
+      targetX += (mouseX - targetX) * 0.05;
+      targetY += (mouseY - targetY) * 0.05;
+
+      camera.position.x = Math.sin(targetX * 0.02) * 30;
+      camera.position.y = -targetY * 0.5;
+      camera.lookAt(scene.position);
+
+      const positions = geometry.attributes.position.array;
+      const time = Date.now() * 0.001 * vortexSpeed;
+
+      for (let i = 0; i < particleCount; i++) {
+        const i3 = i * 3;
+        const vel = velocities[i];
+
+        if (currentMode === 'vortex') {
+          vel.angle += vel.speed * 0.05 * vortexSpeed;
+          const orig = positionsOriginal[i];
+          const radius = Math.sqrt(orig.x * orig.x + orig.z * orig.z);
+
+          positions[i3] = Math.cos(vel.angle) * radius;
+          positions[i3 + 1] += (Math.sin(time + i) * 0.05);
+
+          // Bounds reset for continuous flow
+          if (positions[i3 + 1] > 15) positions[i3 + 1] = -15;
+          if (positions[i3 + 1] < -15) positions[i3 + 1] = 15;
+
+          positions[i3 + 2] = Math.sin(vel.angle) * radius;
+        } else {
+          // Sphere rotation & pulsation
+          const orig = positionsOriginal[i];
+          const pulse = 1 + Math.sin(time * 2 + i) * 0.05;
+          positions[i3] = orig.x * pulse;
+          positions[i3 + 1] = orig.y * pulse;
+          positions[i3 + 2] = orig.z * pulse;
+        }
+      }
+
+      geometry.attributes.position.needsUpdate = true;
+      particles.rotation.y = time * 0.1 * vortexSpeed;
+
+      renderer.render(scene, camera);
+    }
+
+    init();
+  </script>
+</body>
+</html>

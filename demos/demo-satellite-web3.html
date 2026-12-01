@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="claude:viewport-fit-sides" content="cover">
+  <title>Satellite — Web3 Ecosystem</title>
+  <style>
+    :root {
+      --bg: #030305;
+      --fg: #f3f4f6;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    }
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .section {
+      position: relative;
+      z-index: 10;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3rem 2rem;
+      pointer-events: none;
+    }
+    .interactive {
+      pointer-events: auto;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 1200px;
+      align-items: center;
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    .logo {
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .logo-dot {
+      width: 8px;
+      height: 8px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 0 10px #fff;
+    }
+    nav {
+      display: flex;
+      gap: 2rem;
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+    nav span {
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    nav span:hover {
+      color: #fff;
+    }
+    .hero-container {
+      text-align: center;
+      max-width: 700px;
+    }
+    .hero-eyebrow {
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #60a5fa;
+      margin-bottom: 1rem;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    .hero-title {
+      font-size: 3.5rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      line-height: 1.1;
+      background: linear-gradient(to bottom, #fff 40%, #64748b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    .hero-desc {
+      font-size: 1rem;
+      color: #94a3b8;
+      line-height: 1.6;
+      margin-bottom: 2.5rem;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    .logo-tiles {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .tile {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      padding: 0.75rem 1.5rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    .portfolio-content {
+      text-align: center;
+      max-width: 600px;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    .portfolio-content h2 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+      letter-spacing: -0.02em;
+    }
+    .portfolio-content p {
+      font-size: 1rem;
+      color: #94a3b8;
+      line-height: 1.6;
+    }
+    .cta-content {
+      text-align: center;
+      max-width: 650px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      padding: 3rem;
+      border-radius: 2rem;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.6);
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    .cta-content h2 {
+      font-size: 2.5rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    .cta-content p {
+      color: #94a3b8;
+      font-size: 0.95rem;
+      margin-bottom: 2rem;
+      line-height: 1.6;
+    }
+    .btn {
+      background: #fff;
+      color: #030305;
+      border: none;
+      padding: 0.9rem 2.2rem;
+      border-radius: 1rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .btn:hover {
+      background: #e2e8f0;
+      transform: translateY(-2px);
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+</head>
+<body>
+  <canvas id="canvas3d"></canvas>
+
+  <!-- Section 1: Hero -->
+  <section class="section">
+    <header class="interactive" id="nav-header">
+      <div class="logo"><div class="logo-dot"></div> Satellite</div>
+      <nav>
+        <span>Portfolio</span>
+        <span>Ecosystem</span>
+        <span>Contact</span>
+      </nav>
+    </header>
+
+    <div class="hero-container interactive">
+      <div class="hero-eyebrow" id="eyebrow">Web3 Advisory & Infrastructure</div>
+      <h1 class="hero-title" id="hero-title">Satellite to Boost Web3</h1>
+      <p class="hero-desc" id="hero-desc">We are happy to be a satellite for teams whose transparent goals are to improve and create values for the decentralized future.</p>
+
+      <div class="logo-tiles" id="tiles-container">
+        <div class="tile">Biconomy</div>
+        <div class="tile">Polygon</div>
+        <div class="tile">Arbitrum</div>
+        <div class="tile">Celestia</div>
+      </div>
+    </div>
+
+    <div style="height: 20px;"></div>
+  </section>
+
+  <!-- Section 2: Portfolio -->
+  <section class="section" style="justify-content: center;">
+    <div class="portfolio-content interactive" id="portfolio-box">
+      <h2>Selected Portfolio</h2>
+      <p>Our strategic advisory and liquidity support have accelerated over 40+ leading protocols across DeFi, Infrastructure, and Layer-2 scaling solutions.</p>
+    </div>
+  </section>
+
+  <!-- Section 3: Call to Action -->
+  <section class="section" style="justify-content: center;">
+    <div class="cta-content interactive" id="cta-box">
+      <h2>Let's Boost Value Together!</h2>
+      <p>Connect with our core partners and advisors to accelerate your protocol's growth, security, and market liquidity.</p>
+      <button class="btn">Initiate Partnership</button>
+    </div>
+  </section>
+
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    // --- Three.js 3D Ring Setup (2x Bigger Scale & Dramatic Angle) ---
+    const canvas = document.getElementById('canvas3d');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x030305, 0.012);
+
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 12, 45); // Pulled back further to frame the 2x bigger ring
+    camera.lookAt(0, 0, 0);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 3.2);
+    dirLight.position.set(15, 25, 20);
+    scene.add(dirLight);
+
+    const pointLight = new THREE.PointLight(0x60a5fa, 6, 80);
+    pointLight.position.set(0, -8, 0);
+    scene.add(pointLight);
+
+    // 2x Bigger Radius & Larger Segments
+    const segmentCount = 96;
+    const ringRadius = 30.0; // Doubled from 15.0
+    const ringGroup = new THREE.Group();
+
+    // Dramatic 3D Angle
+    ringGroup.rotation.x = THREE.MathUtils.degToRad(35);
+    ringGroup.rotation.z = THREE.MathUtils.degToRad(-15);
+
+    const segGeo = new THREE.BoxGeometry(1.8, 10.0, 0.6); // 2x bigger blocks
+    const segMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      roughness: 0.1,
+      metalness: 0.1,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.1
+    });
+
+    const segments = [];
+    for (let i = 0; i < segmentCount; i++) {
+      const angle = (i / segmentCount) * Math.PI * 2;
+      const mesh = new THREE.Mesh(segGeo, segMat);
+      const x = Math.cos(angle) * ringRadius;
+      const z = Math.sin(angle) * ringRadius;
+
+      mesh.position.set(x, 0, z);
+      mesh.rotation.y = -angle + Math.PI / 2;
+
+      ringGroup.add(mesh);
+      segments.push(mesh);
+    }
+    scene.add(ringGroup);
+
+    // Glowing White Sphere on the edge (scaled up 2x)
+    const sphereGeo = new THREE.SphereGeometry(1.4, 32, 32);
+    const sphereMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      emissive: 0xffffff,
+      emissiveIntensity: 4.0,
+      roughness: 0.1
+    });
+    const glowingSphere = new THREE.Mesh(sphereGeo, sphereMat);
+    ringGroup.add(glowingSphere);
+
+    // --- GSAP Animations ---
+
+    // 1. On load intro animation
+    const introTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+    ringGroup.scale.set(0.2, 0.2, 0.2);
+    introTl.to(ringGroup.scale, { x: 1, y: 1, z: 1, duration: 2.0, ease: 'back.out(1.2)' }, 0);
+
+    introTl.to('#nav-header', { opacity: 1, y: 0, duration: 1 }, 0.2);
+    introTl.to('#eyebrow', { opacity: 1, y: 0, duration: 0.8 }, 0.4);
+    introTl.to('#hero-title', { opacity: 1, y: 0, duration: 0.8 }, 0.5);
+    introTl.to('#hero-desc', { opacity: 1, y: 0, duration: 0.8 }, 0.6);
+
+    gsap.utils.toArray('.tile').forEach((tile, index) => {
+      introTl.to(tile, { opacity: 1, y: 0, duration: 0.6 }, 0.7 + index * 0.1);
+    });
+
+    // 2. ScrollTrigger animations
+    gsap.to('#portfolio-box', {
+      scrollTrigger: {
+        trigger: '#portfolio-box',
+        start: 'top 80%',
+        toggleActions: 'play none none reverse'
+      },
+      opacity: 1,
+      y: 0,
+      duration: 1,
+      ease: 'power3.out'
+    });
+
+    gsap.to('#cta-box', {
+      scrollTrigger: {
+        trigger: '#cta-box',
+        start: 'top 80%',
+        toggleActions: 'play none none reverse'
+      },
+      opacity: 1,
+      y: 0,
+      duration: 1,
+      ease: 'power3.out'
+    });
+
+    // Ring shrink/grow on scroll with 2x scale proportions
+    const ringAnimObj = { radius: 30.0 };
+    gsap.to(ringAnimObj, {
+      scrollTrigger: {
+        trigger: '#portfolio-box',
+        start: 'top bottom',
+        end: 'bottom top',
+        scrub: true,
+      },
+      radius: 16.0,
+      onUpdate: () => {
+        segments.forEach((mesh, i) => {
+          const angle = (i / segmentCount) * Math.PI * 2;
+          mesh.position.x = Math.cos(angle) * ringAnimObj.radius;
+          mesh.position.z = Math.sin(angle) * ringAnimObj.radius;
+        });
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const time = clock.getElapsedTime();
+
+      // Continuous rotation on Y axis
+      ringGroup.rotation.y = time * 0.05;
+
+      const sphereAngle = time * 0.35;
+      const currentRadius = ringAnimObj.radius;
+      glowingSphere.position.set(
+        Math.cos(sphereAngle) * currentRadius,
+        0,
+        Math.sin(sphereAngle) * currentRadius
+      );
+
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
